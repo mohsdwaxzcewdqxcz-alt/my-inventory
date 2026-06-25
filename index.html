@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة المخازن الاحترافي</title>
+ <style>
+    /* 1. ضبط عالمي لهيكلية حجم العناصر (Box Sizing Reset) */
+    *, *::before, *::after {
+        box-sizing: border-box;
+    }
+
+    /* إعدادات المتغيرات وقيم المسافات الموحدة */
+    :root {
+        --primary: #4f46e5;
+        --primary-hover: #4338ca;
+        --success: #10b981;
+        --success-hover: #059669;
+        --danger: #ef4444;
+        --danger-hover: #dc2626;
+        --warning: #f59e0b;
+        --warning-hover: #d97706;
+        --background: #f8fafc;
+        --text-main: #1e293b;
+        --border: #e2e8f0;
+        
+        /* توحيد مقاييس المسافات (Spacing Scale) */
+        --spacer-sm: 0.5rem;   /* 8px */
+        --spacer-md: 1rem;     /* 16px */
+        --spacer-lg: 1.5rem;   /* 24px */
+        --spacer-xl: 2rem;     /* 32px */
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--background);
+        color: var(--text-main);
+        margin: 0;
+        padding: var(--spacer-xl) var(--spacer-md);
+    }
+
+    /* جعل الحاوية مرنة ومتجاوبة مع الشاشات الصغيرة */
+    .container {
+        width: 100%;
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    /* تصميم العنوان الرئيسي بمسافات موحدة وبسيطة */
+    h2 {
+        text-align: center;
+        color: #0f172a;
+        font-size: 2rem;
+        margin-block-start: 0;
+        margin-block-end: var(--spacer-xl);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--spacer-sm);
+    }
+
+    /* تصميم البطاقات العامة بشكل ناعم ومتناسق */
+    .card {
+        background: white;
+        padding: var(--spacer-lg);
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03);
+        margin-block-end: var(--spacer-lg);
+        border: 1px solid var(--border);
+    }
+
+    .card-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-top: 0;
+        margin-bottom: var(--spacer-md);
+        color: #334155;
+    }
+
+    /* تحسين مرونة لوحة العملات لتلتف بشكل جميل على الهواتف دون تداخل */
+    .card.currency-panel {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--spacer-md);
+        align-items: center;
+    }
+    .currency-panel label { font-weight: 600; color: #475569; }
+
+    /* تحسين حقول المدخلات لتبدو متراصة ومتناسقة هندسياً عند الالتفاف لسطر جديد */
+    form, .search-box {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    form input, form select, .search-box input {
+        flex: 1 1 200px; /* التمدد بمرونة مع منع صغر الحجم عن 200px قبل الالتفاف */
+        padding: 12px 16px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 0.95rem;
+        transition: all 0.2s ease;
+        background-color: #fdfdfd;
+    }
+
+    input:focus, select:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        background-color: #fff;
+    }
+
+    button {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .btn-submit { background-color: var(--primary); color: white; }
+    .btn-submit:hover { background-color: var(--primary-hover); }
+    .btn-edit { background-color: var(--warning); color: white; padding: 6px 12px; font-size: 0.85rem; }
+    .btn-edit:hover { background-color: var(--warning-hover); }
+    .btn-delete { background-color: var(--danger); color: white; padding: 6px 12px; font-size: 0.85rem; }
+    .btn-delete:hover { background-color: var(--danger-hover); }
+
+    /* السماح بالتمرير الأفقي الآمن للجدول على الهواتف مع تحديد أقصى ارتفاع مريح للمستودع */
+    .table-container {
+        background: white;
+        border-radius: 12px;
+        overflow-x: auto;
+        max-height: 450px; /* تفعيل ميزة التمرير الرأسي الداخلي للمستودعات الطويلة */
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        border: 1px solid var(--border);
+    }
+
+    table { 
+        width: 100%; 
+        border-collapse: collapse; 
+        min-width: 600px;
+    }
+    
+    /* جعل رأس الجدول ثابتاً في الأعلى عند التمرير لأسفل (Sticky Header) */
+    th { 
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background-color: #f1f5f9; 
+        color: #475569; 
+        font-weight: 600; 
+        padding: 16px; 
+        text-align: right; 
+        border-bottom: 2px solid var(--border); 
+    }
+    
+    td { padding: 16px; border-bottom: 1px solid var(--border); color: #334155; }
+    tr:hover td { background-color: #f8fafc; }
+    .actions { display: flex; gap: 8px; }
+    .empty-message { text-align: center; padding: 30px; color: #94a3b8; font-style: italic; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>📦 نظام إدارة المخازن والتحويل الذكي</h2>
+    
+    <!-- إعدادات العملة والتحويل -->
+    <div class="card currency-panel">
+        <label for="currencySelect">💵 عملة العرض والتحويل الحالية:</label>
+        <select id="currencySelect" style="max-width: 250px;">
+            <option value="USD">دولار أمريكي ($)</option>
+            <option value="AED">درهم إماراتي (د.إ)</option>
+            <option value="SAR">ريال سعودي (ر.س)</option>
+            <option value="EGP">جنيه مصري (ج.م)</option>
+        </select>
+    </div>
+    
+    <!-- قسم إضافة/تعديل المنتجات -->
+    <div class="card">
+        <div class="card-title" id="formTitle">إضافة منتج جديد لمستودعك (بالدولار الأمريكي)</div>
+        <form id="productForm">
+            <input type="text" id="productName" placeholder="اسم المنتج" required>
+            <input type="number" id="productPrice" placeholder="السعر بالدولار ($)" required min="0" step="0.01">
+            <input type="number" id="productQty" placeholder="الكمية" required min="0">
+            <button type="submit" class="btn-submit" id="submitBtn">إضافة منتج</button>
+        </form>
+    </div>
+
+    <!-- قسم البحث والتصفية -->
+    <div class="card">
+        <div class="card-title">البحث السريع والتصفية</div>
+        <div class="search-box">
+            <input type="text" id="searchBar" placeholder="ابحث باسم المنتج...">
+        </div>
+    </div>
+
+    <!-- جدول عرض المنتجات -->
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>اسم المنتج</th>
+                    <th>السعر (المحول)</th>
+                    <th>الكمية المتوفرة</th>
+                    <th>الإجراءات والعمليات</th>
+                </tr>
+            </thead>
+            <tbody id="productTableBody"></tbody>
+        </table>
+        <div id="emptyMsg" class="empty-message" style="display: none;">لا توجد منتجات تطابق بحثك حالياً.</div>
+    </div>
+</div>
+
+<!-- غيّر السطر القديم إلى هذا السطر تماماً مع مراعاة الحرف الكبير J -->
+<script src="./script.js"></script>
+</body>
+</html>
