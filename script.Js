@@ -1,5 +1,7 @@
-// 1. ضع الرابط الذي نسخته من Firebase هنا (تأكد من وجود products.json في النهاية)
-const DB_URL = "https://inventorysystem-11e42-default-rtdb.firebaseio.com/";
+// أضف products.json في نهاية الرابط
+const DB_URL = "https://inventorysystem-11e42-default-rtdb-default-rtdb.firebaseio.com/products.json";
+// أو الرابط الجديد حسب إصدار Firebase:
+// const DB_URL = "https://inventorysystem-11e42-default-rtdb.europe-west1.firebasedatabase.app/products.json";
 
 let products = [];
 let currentCurrency = localStorage.getItem('selectedCurrency') || 'USD';
